@@ -29,6 +29,16 @@
       localStorage.removeItem('hotupdate-app-js');
       return;
     }
+    // A freshly installed Android app carries newer files than any quick update
+    // saved before it, so drop those the first time a new install starts.
+    if(window.AndroidFiles && window.AndroidFiles.installedAt){
+      var installed = String(window.AndroidFiles.installedAt());
+      if(localStorage.getItem('hotupdate-installed-at') !== installed){
+        localStorage.removeItem('hotupdate-style-css');
+        localStorage.removeItem('hotupdate-app-js');
+        localStorage.setItem('hotupdate-installed-at', installed);
+      }
+    }
     var cssOverride = localStorage.getItem('hotupdate-style-css');
     if(cssOverride){
       var blob = new Blob([cssOverride], {type:'text/css'});
