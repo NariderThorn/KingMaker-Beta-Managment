@@ -292,7 +292,7 @@ const ARMY_ACTIONS = {
 const XP_SOURCES = ['Claimed a Landmark Hex','Established a Village','Established a Fort','Reached a Size milestone','Established Diplomatic Relations','Expanded a Settlement','Won a Battle','Completed a Quest','Resolved a Kingdom Event','Other'];
 const SIZE_MILESTONES = [10,25,50,100];
 
-const APP_VERSION = 'v2.0.4';
+const APP_VERSION = 'v2.0.5';
 const GITHUB_REPO = 'NariderThorn/KingMaker-Beta-Managment';
 
 /* update status cache — checked once per session from loadState(), then just
@@ -389,8 +389,8 @@ async function reloadForWebUpdate(){
   }catch(e){}
   location.reload();
 }
-function resetToBundledVersion(){
-  if(!confirm('This clears the downloaded update and goes back to the version built into the app. Your kingdoms are not affected. Continue?')) return;
+function resetToBundledVersion(ok){
+  if(!ok) return askConfirm('This clears the downloaded update and goes back to the version built into the app. Your kingdoms are not affected.', ()=>resetToBundledVersion(true), {yes:'Reset'});
   try{
     localStorage.removeItem('hotupdate-app-js');
     localStorage.removeItem('hotupdate-style-css');
@@ -896,13 +896,13 @@ async function migrateLegacySaveIfNeeded(){
 async function openKingdom(id){
   const raw = await storageGet(kingdomDataKey(id));
   if(!raw){
-    alert("Could not find that kingdom's data — it may have been deleted.");
+    showNotice("Could not find that kingdom's data — it may have been deleted.");
     kingdomIndex = await loadKingdomIndex();
     renderCreationScreen();
     return;
   }
   try{ state = JSON.parse(raw); }
-  catch(e){ alert("That kingdom's save data looks corrupted and could not be opened."); return; }
+  catch(e){ showNotice("That kingdom's save data looks corrupted and could not be opened."); return; }
   normalizeState();
   currentKingdomId = id;
   enterMainApp();
@@ -910,8 +910,7 @@ async function openKingdom(id){
 function confirmDeleteKingdom(id){
   const k = kingdomIndex.find(x=>x.id===id);
   const name = k ? k.name : 'this kingdom';
-  if(!confirm(`Delete "${name}" permanently? This can't be undone — export a backup first with its ↓ button if you want to keep it.`)) return;
-  deleteKingdom(id);
+  askConfirm(`Delete "${name}" permanently? This can't be undone — export a backup first with its ↓ button if you want to keep it.`, ()=>deleteKingdom(id), {title:'Delete kingdom?', yes:'Delete'});
 }
 async function deleteKingdom(id){
   await storageRemove(kingdomDataKey(id));
@@ -927,6 +926,12 @@ async function loadState(){
   showKingdomPicker();
   checkForUpdateOnce();
 }
+const ANDROID_NEEDS_FULL_UPDATE = 'Saving and loading backup files needs the newest Android app. On the kingdoms screen, scroll to App Version and tap "Full update (new install)", then try again.';
+// "Load from a backup file": older Android apps can't open a file picker at all.
+function openImportPicker(){
+  if(window.AndroidUpdater && !window.AndroidFiles){ showNotice(ANDROID_NEEDS_FULL_UPDATE); return; }
+  document.getElementById('creation-import-input').click();
+}
 async function downloadJsonFile(jsonText, nameHint){
   const blob = new Blob([jsonText], {type:'application/json'});
   const safeName = (nameHint||'kingdom').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
@@ -940,6 +945,14 @@ async function downloadJsonFile(jsonText, nameHint){
       if(navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:fileName}); return; }
     }catch(e){ if(e && e.name==='AbortError') return; }
   }
+  // Android app: its WebView can't save downloads, so the app itself writes the
+  // file (to Downloads/Kingdom Ledger, or the share sheet on older phones).
+  if(window.AndroidFiles && window.AndroidFiles.saveText){
+    try{ const msg = window.AndroidFiles.saveText(fileName, jsonText); if(msg) showNotice(msg); }
+    catch(e){ showNotice('Could not save the backup: ' + e.message); }
+    return;
+  }
+  if(window.AndroidUpdater){ showNotice(ANDROID_NEEDS_FULL_UPDATE); return; }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -955,7 +968,7 @@ function exportState(){
 async function exportKingdomById(id){
   if(id===currentKingdomId && state) await saveCurrentKingdom();
   const raw = await storageGet(kingdomDataKey(id));
-  if(!raw){ alert("Could not find that kingdom's data to export."); return; }
+  if(!raw){ showNotice("Could not find that kingdom's data to export."); return; }
   const k = kingdomIndex.find(x=>x.id===id);
   downloadJsonFile(raw, k && k.name);
 }
@@ -967,7 +980,7 @@ function importStateFile(fileInput){
     let parsed;
     try{ parsed = JSON.parse(e.target.result); }
     catch(err){
-      alert("That file isn't valid kingdom data — nothing was changed.");
+      showNotice("That file isn't valid kingdom data — nothing was changed.");
       fileInput.value=''; return;
     }
     state = parsed;
@@ -1044,6 +1057,25 @@ function openOverlay(id, html, z){
   return overlay;
 }
 function closeOverlay(id){ const el=document.getElementById(id); if(el) el.remove(); }
+// The app's own OK / Cancel boxes. The Android app's WebView can't show the
+// browser's confirm()/alert() — it silently answers "Cancel" — so the app never
+// uses them and shows these instead, the same on every device.
+function askConfirm(message, onYes, opts){
+  opts = opts || {};
+  const ov = openOverlay('confirm-overlay', `
+    <h3>${escapeHtml(opts.title || 'Are you sure?')}</h3>
+    <div style="font-size:14px;line-height:1.5;color:var(--text);">${escapeHtml(message)}</div>
+    <button type="button" class="action" style="margin-top:14px;" data-yes>${escapeHtml(opts.yes || 'Yes')}</button>
+    <button type="button" class="ghost" style="margin-top:8px;" data-no>${escapeHtml(opts.no || 'Cancel')}</button>`, 140);
+  ov.querySelector('[data-yes]').onclick = ()=>{ closeOverlay('confirm-overlay'); onYes(); };
+  ov.querySelector('[data-no]').onclick = ()=>{ closeOverlay('confirm-overlay'); if(opts.onNo) opts.onNo(); };
+}
+function showNotice(message){
+  const ov = openOverlay('notice-overlay', `
+    <div style="font-size:14px;line-height:1.5;color:var(--text);">${escapeHtml(message)}</div>
+    <button type="button" class="action" style="margin-top:14px;" data-ok>OK</button>`, 141);
+  ov.querySelector('[data-ok]').onclick = ()=>closeOverlay('notice-overlay');
+}
 
 /* =====================================================================
    THE CHECK DIALOG — every kingdom roll in the app goes through here.
@@ -1090,7 +1122,7 @@ function rollCheckForMe(){
 }
 function resolveCheckManual(){
   const v = parseInt(document.getElementById('check-manual-d20').value,10);
-  if(!v || v<1 || v>20){ alert('Enter the natural d20 result (1–20).'); return; }
+  if(!v || v<1 || v>20){ showNotice('Enter the natural d20 result (1–20).'); return; }
   finishCheck(v, null);
 }
 function finishCheck(nat, other){
@@ -1205,7 +1237,7 @@ function renderCreationScreen(){
             </div>`).join('')}
         </div>` : ''}
       <input type="file" accept="application/json,.json" id="creation-import-input" style="display:none;" onchange="importStateFile(this)">
-      <button class="ghost" style="margin-top:14px;" onclick="document.getElementById('creation-import-input').click()">↑ Load from a backup file</button>
+      <button class="ghost" style="margin-top:14px;" onclick="openImportPicker()">↑ Load from a backup file</button>
       <div class="card" style="margin-top:20px;">
         <h3>Backup</h3>
         <div class="hint" style="margin-top:0;">Kingdoms are saved on this device only. Use ↓ on a kingdom to back it up or move it to another device, then load that file with the button above. Kingdoms made under the old official rules convert automatically the first time you open them — export one first if you want to keep the old version.</div>
@@ -1219,6 +1251,9 @@ function renderCreationScreen(){
           <button class="ghost" id="hot-update-btn" style="margin-top:8px;" onclick="applyHotUpdate()">Quick update (no reinstall)</button>
           ${window.AndroidUpdater ? `<button class="ghost" id="full-update-btn" style="margin-top:8px;" onclick="downloadAndInstallLatestApk()">Full update (new install)</button>` : ''}
         `) : ''}
+        ${window.AndroidUpdater && !window.AndroidFiles && updateCheck.status!=='available' ? `
+          <div class="hint" style="color:var(--gold);">This Android app is too old to save or load backup files. Install the newest app to fix it — your kingdoms stay.</div>
+          <button class="ghost" id="full-update-btn" style="margin-top:8px;" onclick="downloadAndInstallLatestApk()">Full update (new install)</button>` : ''}
         ${!IS_WEB_BUILD && isHotUpdated() ? `<button class="ghost danger-ghost" style="margin-top:8px;" onclick="resetToBundledVersion()">Reset to version built into the app</button>` : ''}
         ${IS_WEB_BUILD && IS_IOS && !navigator.standalone ? `<div class="hint">On iPhone, tap Share → <b>Add to Home Screen</b> to install this as an app. Kingdoms you make in a Safari tab stay in Safari — make them from the Home Screen icon instead.</div>` : ''}
       </div>`;
@@ -1313,7 +1348,7 @@ function pickBonusVirtue(v){ draft.bonusVirtue = v; renderCreationScreen(); }
 async function finishCreation(btn){
   if(btn){ btn.textContent = 'Founding…'; btn.style.opacity = '0.7'; }
   try{
-    if(!draft){ alert('Something reset your progress — please go through the steps again.'); creationStep=0; renderCreationScreen(); return; }
+    if(!draft){ showNotice('Something reset your progress — please go through the steps again.'); creationStep=0; renderCreationScreen(); return; }
     state = DEFAULT_STATE();
     state.started = true;
     state.name = (draft.name||'').trim() || 'Unnamed Realm';
@@ -1327,7 +1362,7 @@ async function finishCreation(btn){
   }catch(e){
     console.error('finishCreation failed:', e);
     if(btn){ btn.textContent = 'Found Your Kingdom'; btn.style.opacity = '1'; }
-    alert('Something went wrong founding your kingdom: ' + e.message);
+    showNotice('Something went wrong founding your kingdom: ' + e.message);
   }
 }
 
@@ -1652,11 +1687,11 @@ function renderCouncilTab(){
       }).join('')}
     </div>`;
 }
-function seatCouncilor(role, holder){
+function seatCouncilor(role, holder, ok){
   if(holder && holder!=='__custom__' && holder!=='__pc__'){
     const prev = companionSeat(holder);
     if(prev && prev!==role){
-      if(!confirm(`${holder} is currently the ${prev}. Move them to ${role}? The ${prev} seat becomes vacant.`)){ render(); return; }
+      if(!ok) return askConfirm(`${holder} is currently the ${prev}. Move them to ${role}? The ${prev} seat becomes vacant.`, ()=>seatCouncilor(role, holder, true), {title:'Move councilor?', yes:'Move', onNo:()=>render()});
       state.council[prev] = emptyCouncilSeat();
     }
   }
@@ -1738,8 +1773,8 @@ function addRelation(name){
 function changeTrade(i, d){
   const r = state.relations[i]; if(!r) return;
   r.trade = Math.max(0, (r.trade||0)+d);
-  if(r.trade===0 && d<0 && confirm(`Also remove ${r.nation} from your contacted states?`)) state.relations.splice(i,1);
   scheduleSave(); render();
+  if(r.trade===0 && d<0) askConfirm(`Also remove ${r.nation} from your contacted states?`, ()=>{ const j = state.relations.indexOf(r); if(j>=0) state.relations.splice(j,1); scheduleSave(); render(); }, {title:'No trade agreements left', yes:'Remove', no:'Keep'});
 }
 
 
@@ -1814,9 +1849,10 @@ function renameSettlement(id, val){
   s.name = val;
   scheduleSave(); render();
 }
-function removeSettlement(id){
+function removeSettlement(id, ok){
   const s = state.settlements.find(x=>x.id===id);
-  if(!s || !confirm(`Remove ${s.name} and all its buildings? This can't be undone.`)) return;
+  if(!s) return;
+  if(!ok) return askConfirm(`Remove ${s.name} and all its buildings? This can't be undone.`, ()=>removeSettlement(id, true), {title:'Remove settlement?', yes:'Remove'});
   if(s.col!==undefined){
     const k = hexKey(s.col,s.row);
     if(state.hexes[k] && state.hexes[k].type==='Settlement') state.hexes[k].type = 'Claimed Territory';
@@ -1824,11 +1860,11 @@ function removeSettlement(id){
   state.settlements = state.settlements.filter(x=>x.id!==id);
   scheduleSave(); render();
 }
-function removeBuilding(sid, name){
+function removeBuilding(sid, name, ok){
   const s = state.settlements.find(x=>x.id===sid);
   if(!s) return;
   const dependents = (s.buildings||[]).filter(n=>BUILDING_BY_NAME[n] && BUILDING_BY_NAME[n].req===name);
-  if(!confirm(`Remove ${name} from ${s.name}?${dependents.length?` ${dependents.join(', ')} depend${dependents.length===1?'s':''} on it and will stay, but couldn't be built without it.`:''} No resources are refunded.`)) return;
+  if(!ok) return askConfirm(`Remove ${name} from ${s.name}?${dependents.length?` ${dependents.join(', ')} depend${dependents.length===1?'s':''} on it and will stay, but couldn't be built without it.`:''} No resources are refunded.`, ()=>removeBuilding(sid, name, true), {title:'Remove building?', yes:'Remove'});
   s.buildings = s.buildings.filter(n=>n!==name);
   scheduleSave(); render();
 }
@@ -1880,11 +1916,11 @@ function confirmBuild(sid, name){
   const b = BUILDING_BY_NAME[name];
   if(!s || !b) return;
   const av = buildingAvailability(s, b);
-  if(!av.ok){ alert(av.why); return; }
+  if(!av.ok){ showNotice(av.why); return; }
   if(!buildPicker.free){
-    if(!buildingUnlockedFor(sid)){ alert('Building happens during a successful Building Action (turn step 8).'); return; }
+    if(!buildingUnlockedFor(sid)){ showNotice('Building happens during a successful Building Action (turn step 8).'); return; }
     const missing = missingFor(b.cost);
-    if(missing.length){ alert('Not enough resources.'); return; }
+    if(missing.length){ showNotice('Not enough resources.'); return; }
     spend(b.cost);
     addLog(`Built ${name} in ${s.name} (${formatCost(b.cost)}).`);
   } else {
@@ -2439,7 +2475,7 @@ function startLeadership(name){
   };
   if(name==='Focused Attention'){
     const seated = COUNCIL_ROLES.filter(r=>state.council[r].holder);
-    if(!seated.length){ alert('Seat a councilor first.'); return; }
+    if(!seated.length){ showNotice('Seat a councilor first.'); return; }
     return chooseOption('Whose councilor stats improve?', seated.map(r=>`${r} · ${seatHolderName(r)} (${fmt(seatBonus(r))})`), i=>{
       const role = seated[i];
       state.council[role].focus = (state.council[role].focus||0)+1;
@@ -2580,13 +2616,13 @@ function startHexAction(name){
       const next = SETTLEMENT_SIZES[SETTLEMENT_SIZES.indexOf(s.type)+1];
       return {s, next};
     }).filter(o=>o.next);
-    if(!options.length){ alert('Every settlement is already a Metropolis.'); return; }
+    if(!options.length){ showNotice('Every settlement is already a Metropolis.'); return; }
     return chooseOption('Grow which settlement?', options.map(o=>{
       const lock = SETTLEMENT_UNLOCK_LEVEL[o.next] > lvl() ? ` — needs kingdom level ${SETTLEMENT_UNLOCK_LEVEL[o.next]}` : '';
       return `${o.s.name}: ${o.s.type} → ${o.next} (${SETTLEMENT_UPGRADE_COST[o.next]} G)${lock}`;
     }), i=>{
       const o = options[i];
-      if(SETTLEMENT_UNLOCK_LEVEL[o.next] > lvl()){ alert(`${o.next}s unlock at kingdom level ${SETTLEMENT_UNLOCK_LEVEL[o.next]}.`); backToTurn(); return; }
+      if(SETTLEMENT_UNLOCK_LEVEL[o.next] > lvl()){ showNotice(`${o.next}s unlock at kingdom level ${SETTLEMENT_UNLOCK_LEVEL[o.next]}.`); backToTurn(); return; }
       const c = {Gold:SETTLEMENT_UPGRADE_COST[o.next]};
       if(!canAfford(c)){ showResult('Not enough Gold', null, null, shortageHelp(missingFor(c))); return; }
       hexActionCheck(`${o.s.name} → ${o.next}`, c, ()=>{ o.s.type = o.next; return `${escapeHtml(o.s.name)} is now a ${o.next}. Expanding a settlement earns XP.`; });
@@ -2614,7 +2650,7 @@ function startHexAction(name){
   if(name==='Relocate Capital'){
     const cap = capitalSettlement();
     const others = state.settlements.filter(s=>s.col!==undefined && (!cap || s.id!==cap.id));
-    if(!others.length){ alert('You need another settlement on the map to move the capital to.'); return; }
+    if(!others.length){ showNotice('You need another settlement on the map to move the capital to.'); return; }
     return chooseOption('Move the capital to…', others.map(s=>`${s.name} (${hexLabel(s.col,s.row)})`), i=>{
       const s = others[i];
       chooseOption('The new Heartland is…', Object.keys(HEARTLANDS).map(h=>`${h} (+2 ${HEARTLANDS[h].virtue})`), j=>{
@@ -2805,7 +2841,7 @@ function chooseArmyFor(title, cb){
 function chooseUnit(title, filter, cb){
   const list = [];
   state.armies.forEach(a=>a.units.forEach(u=>{ if(!filter || filter(u)) list.push({a,u}); }));
-  if(!list.length){ alert('No units to choose.'); backToTurn(); return; }
+  if(!list.length){ showNotice('No units to choose.'); backToTurn(); return; }
   chooseOption(title, list.map(x=>`${UNIT_TYPES[x.u.type].label} · ${x.a.name} (${x.u.hp}/${x.u.maxHp} HP)`), i=>cb(list[i].a, list[i].u));
 }
 function armyActionCheck(title, cost, onSuccess){
@@ -2836,7 +2872,7 @@ function startArmyAction(name){
     });
   }
   if(name==='Deploy Army'){
-    if(!state.armies.length){ alert('No armies yet.'); return; }
+    if(!state.armies.length){ showNotice('No armies yet.'); return; }
     const range = kingdomHasFlag('portals') ? 30 : kingdomHasFlag('boats') ? 20 : 10;
     const how = range===30 ? 'magic portals' : range===20 ? 'boat' : 'land';
     return chooseOption('Deploy which army?', state.armies.map(armyLabel), i=>{
@@ -2851,7 +2887,7 @@ function startArmyAction(name){
     });
   }
   if(name==='Disband'){
-    if(!state.armies.length){ alert('No armies yet.'); return; }
+    if(!state.armies.length){ showNotice('No armies yet.'); return; }
     return chooseOption('Disband what?', ['A single unit','An entire army'], i=>{
       if(i===0) return chooseUnit('Disband which unit?', null, (army,u)=>{
         army.units = army.units.filter(x=>x.id!==u.id);
@@ -2885,7 +2921,7 @@ function startArmyAction(name){
     });
   }
   if(name==='Offensive Gambit'){
-    if(!state.armies.length){ alert('No armies yet.'); return; }
+    if(!state.armies.length){ showNotice('No armies yet.'); return; }
     return chooseOption('Which army attempts the gambit?', state.armies.map(armyLabel), i=>{
       const army = state.armies[i];
       armyActionCheck(`Offensive Gambit · ${army.name}`, null, ()=>`${escapeHtml(army.name)} engages the enemy with Advantage.`);
@@ -3306,13 +3342,16 @@ function closeHexPanel(){
   activeHexKey = null;
   document.getElementById('hex-panel').classList.remove('open');
 }
-function saveHex(){
+function saveHex(ok){
   if(!activeHexKey) return;
   const prev = state.hexes[activeHexKey] || {};
   const terrain = document.getElementById('hex-terrain').value;
   let building = document.getElementById('hex-building').value;
   if(building && terrain && !RESOURCE_BUILDINGS[building].terrains.includes(terrain)) building = '';
-  if(building && building!==prev.resourceBuilding && !confirm(`Record a ${building} here without spending anything? New ones are normally built with the Resource Action or a Hex Action in the Kingdom Turn.`)) building = prev.resourceBuilding || '';
+  if(building && building!==prev.resourceBuilding && !ok){
+    return askConfirm(`Record a ${building} here without spending anything? New ones are normally built with the Resource Action or a Hex Action in the Kingdom Turn.`, ()=>saveHex(true),
+      {title:'Record resource building?', yes:'Record it', no:'Save without it', onNo:()=>{ document.getElementById('hex-building').value = prev.resourceBuilding || ''; saveHex(true); }});
+  }
   const h = {
     name: document.getElementById('hex-name').value.trim(),
     type: document.getElementById('hex-type').value,
