@@ -144,17 +144,17 @@ const TAX_DICE = {Village:2, Town:5, City:7, Metropolis:10};
 
 /* ---------- Settlement buildings ----------
    `req` is the parent building that must already stand in that settlement.
-   The sheet's indentation was flattened in the PDF, so the tree below is rebuilt
-   from its markers: ➢ starts a tree, plain entries hang off that root, • entries
-   hang off the entry above them. ASSUMPTION: Town Hall and Pier start their own
-   trees (Keep/Castle/Palace and Port follow them) even though their ➢ was lost.
-   The second "Cemetery" (Level 15, recruits Artillery) is the Siege Workshop. */
+   The tree follows the sheet's markers exactly (pages 5-7): ➢ starts a tree,
+   → hangs off that root, ◆ hangs off the → above it, • off the ◆ above it, and a
+   deeper-indented • off the • above it. Town Hall is a → under Watchtower and Pier
+   a → under Mill. The second "Cemetery" (Level 15, recruits Artillery, ◆ under
+   Temple) is the Siege Workshop. */
 function B(name, level, cost, opts){ return Object.assign({name, level, cost, virtue:null, req:null, flags:{}, note:''}, opts||{}); }
 const BUILDINGS = [
   B('Herbalist', 1, {Food:1, Gold:100}, {virtue:'Education'}),
   B('Hospital', 9, {Food:10, Luxuries:6, Gold:300}, {virtue:'Stability', req:'Herbalist'}),
   B('Alchemist', 3, {Food:1, Ore:2, Luxuries:5, Gold:180}, {virtue:'Education', req:'Herbalist'}),
-  B('Mage Tower', 5, {Food:1, Ore:6, Luxuries:3, Gold:300}, {req:'Herbalist', flags:{portals:true}, note:'Deploy Army by Magic Portals.'}),
+  B('Mage Tower', 5, {Food:1, Ore:6, Luxuries:3, Gold:300}, {req:'Alchemist', flags:{portals:true}, note:'Deploy Army by Magic Portals.'}),
 
   B('Stable', 1, {Lumber:2, Gold:100}, {virtue:'Economy', flags:{recruit:['Cavalry']}, note:'Recruit Cavalry units.'}),
   B('Barns', 3, {Lumber:4, Gold:200}, {virtue:'Economy', req:'Stable'}),
@@ -164,20 +164,20 @@ const BUILDINGS = [
   B('Sacred Grove', 5, {Food:5, Gold:360}, {virtue:'Culture', req:'Shrine'}),
   B('Cemetery', 1, {Ore:7, Gold:40}, {virtue:'Stability', req:'Shrine'}),
   B('Temple', 7, {Lumber:12, Gold:320}, {virtue:'Loyalty', req:'Shrine'}),
-  B('Siege Workshop', 15, {Lumber:20, Luxuries:10, Gold:580}, {req:'Shrine', flags:{recruit:['Artillery']}, note:'Recruit Artillery/Mages.'}),
+  B('Siege Workshop', 15, {Lumber:20, Luxuries:10, Gold:580}, {req:'Temple', flags:{recruit:['Artillery']}, note:'Recruit Artillery/Mages.'}),
 
   B('Inn', 1, {Lumber:4, Ore:2, Luxuries:4, Gold:100}, {virtue:'Loyalty'}),
   B('Tavern, Dive', 2, {Luxuries:1, Gold:120}, {req:'Inn'}),
-  B('Tavern, Popular', 3, {Lumber:2, Luxuries:6, Gold:240}, {virtue:'Loyalty', req:'Inn'}),
+  B('Tavern, Popular', 3, {Lumber:2, Luxuries:6, Gold:240}, {virtue:'Loyalty', req:'Tavern, Dive'}),
   B('Tavern, Luxury', 9, {Ore:8, Lumber:10, Luxuries:8, Gold:480}, {req:'Tavern, Popular'}),
-  B('Tavern, World Class', 15, {Lumber:15, Ore:18, Luxuries:15, Gold:640}, {req:'Tavern, Popular', flags:{advantage:'Hire Adventurers'}, note:'Advantage on Hire Adventurers.'}),
+  B('Tavern, World Class', 15, {Lumber:15, Ore:18, Luxuries:15, Gold:640}, {req:'Tavern, Luxury', flags:{advantage:'Hire Adventurers'}, note:'Advantage on Hire Adventurers.'}),
 
   B('General Store', 1, {Luxuries:1, Gold:80}, {virtue:'Economy'}),
   B('Marketplace', 4, {Lumber:4, Gold:480}, {virtue:'Economy', req:'General Store'}),
   B('Trade Shop', 3, {Luxuries:2, Gold:100}, {virtue:'Culture', req:'General Store'}),
-  B('Guildhall', 5, {Ore:8, Gold:340}, {req:'General Store', note:'House a guild of your choice and become its member.'}),
+  B('Guildhall', 5, {Ore:8, Gold:340}, {req:'Trade Shop', note:'House a guild of your choice and become its member.'}),
   B('Luxury Store', 6, {Lumber:10, Luxuries:6, Gold:280}, {virtue:'Economy', req:'General Store'}),
-  B('Magic Shop', 8, {Lumber:8, Ore:6, Luxuries:6, Gold:440}, {virtue:'Economy', req:'General Store'}),
+  B('Magic Shop', 8, {Lumber:8, Ore:6, Luxuries:6, Gold:440}, {virtue:'Economy', req:'Luxury Store'}),
   B('Occult Shop', 13, {Lumber:12, Ore:6, Luxuries:12, Gold:680}, {virtue:'Economy', req:'Magic Shop'}),
 
   B('Streetlamps', 3, {Ore:2, Gold:200}, {virtue:'Stability', flags:{lamps:true}}),
@@ -193,42 +193,42 @@ const BUILDINGS = [
 
   B('Library', 2, {Lumber:2, Luxuries:4, Gold:60}, {virtue:'Education'}),
   B('Academy', 10, {Lumber:12, Ore:12, Luxuries:6, Gold:520}, {virtue:'Education', req:'Library'}),
-  B('Military Academy', 12, {Ore:6, Lumber:12, Luxuries:10, Gold:360}, {req:'Library', flags:{advantage:'Offensive Gambit'}, note:'Advantage on Offensive Gambit.'}),
-  B('University', 15, {Ore:18, Lumber:20, Luxuries:15, Gold:640}, {req:'Library', flags:{portals:true, recruit:['Artillery']}, note:'Deploy Army by Portals; recruit Artillery/Mages.'}),
+  B('Military Academy', 12, {Ore:6, Lumber:12, Luxuries:10, Gold:360}, {req:'Academy', flags:{advantage:'Offensive Gambit'}, note:'Advantage on Offensive Gambit.'}),
+  B('University', 15, {Ore:18, Lumber:20, Luxuries:15, Gold:640}, {req:'Academy', flags:{portals:true, recruit:['Artillery']}, note:'Deploy Army by Portals; recruit Artillery/Mages.'}),
 
   B('Tenements', 1, {Gold:1, Lumber:1}, {virtue:'Loyalty'}),
   B('Houses', 2, {Food:1, Gold:30}, {virtue:'Loyalty', req:'Tenements'}),
-  B('Orphanage', 3, {Lumber:2, Gold:60}, {virtue:'Loyalty', req:'Tenements'}),
-  B('Mansion', 5, {Lumber:6, Ore:3, Luxuries:6, Gold:100}, {req:'Tenements'}),
+  B('Orphanage', 3, {Lumber:2, Gold:60}, {virtue:'Loyalty', req:'Houses'}),
+  B('Mansion', 5, {Lumber:6, Ore:3, Luxuries:6, Gold:100}, {req:'Houses'}),
   B('Embassy', 8, {Lumber:6, Ore:10, Gold:260}, {req:'Mansion', flags:{advantage:'Send Diplomatic Envoy'}, note:'Advantage on Send Diplomatic Envoy.'}),
   B('Noble Villa', 9, {Ore:16, Luxuries:10, Gold:240}, {virtue:'Loyalty', req:'Mansion'}),
 
   B('Watchtower', 1, {Lumber:5, Gold:60}),
   B('Jail', 2, {Food:4, Lumber:2, Ore:4, Gold:140}, {virtue:'Might', req:'Watchtower'}),
   B('Barracks', 3, {Ore:1, Lumber:2, Gold:60}, {req:'Watchtower', flags:{recruit:['Knights','Archers']}, note:'Recruit Infantry and Ranged units.'}),
-  B('Garrison', 5, {Lumber:6, Ore:3, Gold:280}, {req:'Watchtower', flags:{train:true}, note:'Allows Train Unit.'}),
+  B('Garrison', 5, {Lumber:6, Ore:3, Gold:280}, {req:'Barracks', flags:{train:true}, note:'Allows Train Unit.'}),
 
-  B('Town Hall', 2, {Ore:4, Lumber:4, Gold:220}),
+  B('Town Hall', 2, {Ore:4, Lumber:4, Gold:220}, {req:'Watchtower'}),
   B('Keep', 3, {Lumber:8, Ore:8, Gold:320}, {req:'Town Hall', flags:{leadershipAction:true}, note:'+1 Leadership Action.'}),
   B('Castle', 9, {Lumber:12, Ore:12, Gold:540}, {req:'Keep', flags:{leadershipAction:true}, note:'+1 Leadership Action.'}),
-  B('Palace', 15, {Food:12, Lumber:10, Ore:15, Luxuries:20, Gold:1080}, {req:'Keep', flags:{leadershipAction:true}, note:'+1 Leadership Action.'}),
+  B('Palace', 15, {Food:12, Lumber:10, Ore:15, Luxuries:20, Gold:1080}, {req:'Castle', flags:{leadershipAction:true}, note:'+1 Leadership Action.'}),
 
   B('Mill', 2, {Ore:2, Lumber:1, Gold:60}),
   B('Blacksmith', 3, {Food:3, Lumber:5, Ore:6, Gold:160}, {req:'Mill', flags:{outfit:true}, note:'Allows Outfit Unit.'}),
   B('Mint', 5, {Ore:4, Luxuries:6}, {req:'Mill', note:'Make your own coins.'}),
-  B('Bank', 15, {Lumber:20, Ore:12, Luxuries:16, Gold:300}, {req:'Mill', flags:{advantage:'Capital Investment'}, note:'Advantage on Capital Investment.'}),
+  B('Bank', 15, {Lumber:20, Ore:12, Luxuries:16, Gold:300}, {req:'Mint', flags:{advantage:'Capital Investment'}, note:'Advantage on Capital Investment.'}),
 
-  B('Pier', 3, {Lumber:2, Gold:160}, {virtue:'Economy'}),
+  B('Pier', 3, {Lumber:2, Gold:160}, {virtue:'Economy', req:'Mill'}),
   B('Port', 9, {Lumber:10, Ore:10, Gold:400}, {req:'Pier', flags:{boats:true}, note:'Deploy Army by Boat.'}),
 
   B('Park', 1, {Lumber:4, Gold:50}, {virtue:'Culture'}),
   B('Menagerie', 12, {Food:14, Ore:10, Luxuries:10, Gold:250}, {req:'Park', note:'Collect pets and animal friends and house them.'}),
   B('Arena', 9, {Food:3, Lumber:6, Ore:12, Gold:300}, {virtue:'Might', req:'Park'}),
-  B('Colosseum', 15, {Lumber:20, Ore:12, Luxuries:16, Gold:400}, {virtue:'Might', req:'Park'}),
+  B('Colosseum', 15, {Lumber:20, Ore:12, Luxuries:16, Gold:400}, {virtue:'Might', req:'Arena'}),
   B('Monument', 3, {Luxuries:1, Gold:60}, {virtue:'Culture', req:'Park'}),
-  B('Museum', 5, {Luxuries:8, Gold:300}, {virtue:'Culture', req:'Park'}),
+  B('Museum', 5, {Luxuries:8, Gold:300}, {virtue:'Culture', req:'Monument'}),
   B('Festival Hall', 3, {Lumber:3, Gold:70}, {req:'Park'}),
-  B('Theater', 9, {Food:2, Lumber:2, Ore:2, Luxuries:2, Gold:240}, {virtue:'Culture', req:'Park'}),
+  B('Theater', 9, {Food:2, Lumber:2, Ore:2, Luxuries:2, Gold:240}, {virtue:'Culture', req:'Festival Hall'}),
   B('Opera House', 15, {Luxuries:16, Lumber:18, Ore:20, Gold:400}, {req:'Theater', flags:{advantage:'Celebrate Holiday'}, note:'Advantage on Celebrate Holiday.'})
 ];
 const BUILDING_BY_NAME = Object.fromEntries(BUILDINGS.map(b=>[b.name,b]));
@@ -292,7 +292,7 @@ const ARMY_ACTIONS = {
 const XP_SOURCES = ['Claimed a Landmark Hex','Established a Village','Established a Fort','Reached a Size milestone','Established Diplomatic Relations','Expanded a Settlement','Won a Battle','Completed a Quest','Resolved a Kingdom Event','Other'];
 const SIZE_MILESTONES = [10,25,50,100];
 
-const APP_VERSION = 'v2.0.3';
+const APP_VERSION = 'v2.0.4';
 const GITHUB_REPO = 'NariderThorn/KingMaker-Beta-Managment';
 
 /* update status cache — checked once per session from loadState(), then just
