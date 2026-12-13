@@ -292,7 +292,7 @@ const ARMY_ACTIONS = {
 const XP_SOURCES = ['Claimed a Landmark Hex','Established a Village','Established a Fort','Reached a Size milestone','Established Diplomatic Relations','Expanded a Settlement','Won a Battle','Completed a Quest','Resolved a Kingdom Event','Other'];
 const SIZE_MILESTONES = [10,25,50,100];
 
-const APP_VERSION = 'v2.0.5';
+const APP_VERSION = 'v2.0.6';
 const GITHUB_REPO = 'NariderThorn/KingMaker-Beta-Managment';
 
 /* update status cache — checked once per session from loadState(), then just
@@ -463,6 +463,141 @@ const KM_NATIONS = [
 ];
 
 const V2_CSS = "\n  /* ---------- rules v2 screens ---------- */\n  .attention-card{border-color:var(--gold-dim);background:rgba(201,162,75,0.06);}\n  .attention-item{font-size:12px;line-height:1.5;color:var(--text);padding:7px 0;border-bottom:1px solid var(--border);}\n  .attention-item:last-child{border-bottom:none;}\n  .attention-item .loc-link{color:var(--gold);}\n  .turn-card{border-color:var(--gold-dim);}\n  .vf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}\n  .vf-cell{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 8px;}\n  .vf-v,.vf-f{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;}\n  .vf-v span{color:var(--text);} .vf-v b{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:15px;}\n  .vf-f span{color:var(--text-muted);} .vf-f b{font-family:'IBM Plex Mono',monospace;color:#d99a82;font-size:12px;}\n  .vf-f.over span,.vf-f.over b{color:var(--rust);font-weight:700;}\n  .vf-mod{font-size:10px;color:var(--text-muted);margin-top:3px;font-family:'IBM Plex Mono',monospace;}\n  .vf-head{display:flex;justify-content:space-between;align-items:center;gap:10px;}\n  .vf-name{font-family:'Cinzel',serif;font-weight:600;font-size:14px;color:var(--text);}\n  .vf-name.over,.vf-big.over{color:var(--rust);}\n  .vf-big{font-size:28px;color:var(--gold);line-height:1.1;}\n  .vf-head > div:last-child .vf-big{color:#d99a82;}\n  .vf-head > div:last-child .vf-big.over{color:var(--rust);}\n  .vf-vs{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;}\n  .ruin-bar{height:5px;background:var(--surface);border-radius:3px;overflow:hidden;margin-top:8px;border:1px solid var(--border);}\n  .ruin-bar > div{height:100%;background:linear-gradient(90deg,#8a5a42,var(--rust));}\n  .check-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 10px;margin:10px 0 4px;}\n  .check-line{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--text);}\n  .degree-banner{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-radius:8px;padding:9px 11px;font-size:13px;border:1px solid var(--border);}\n  .degree-banner .mono{font-size:11px;opacity:0.85;}\n  .deg-crit{background:rgba(201,162,75,0.16);border-color:var(--gold);color:var(--gold);}\n  .deg-success{background:rgba(92,139,114,0.16);border-color:var(--forest);color:#8fbf9e;}\n  .deg-fail{background:rgba(177,92,66,0.12);border-color:#7d4a3a;color:#d99a82;}\n  .deg-critfail{background:rgba(177,92,66,0.22);border-color:var(--rust);color:#e8a58c;}\n  .draft-preview{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:14px;}\n  .draft-preview > div{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:5px 2px;text-align:center;display:flex;flex-direction:column;}\n  .draft-preview span{font-size:9px;color:var(--text-muted);letter-spacing:0.05em;}\n  .draft-preview b{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:15px;}\n  .draft-preview i{font-style:normal;font-family:'IBM Plex Mono',monospace;color:#d99a82;font-size:10px;min-height:12px;}\n  .council-card select{width:100%;}\n  .seat-bonus-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0;}\n  .seat-bonus-grid > div{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:4px;text-align:center;display:flex;flex-direction:column;font-size:9px;color:var(--text-muted);}\n  .seat-bonus-grid b{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text);}\n  .seat-bonus-grid .pos b{color:#8fbf9e;} .seat-bonus-grid .neg b{color:#d99a82;}\n  .trait-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}\n  .trait{font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid var(--border);color:var(--text-muted);}\n  .trait.on{border-color:var(--forest);color:#8fbf9e;}\n  .bld-group{margin-top:6px;}\n  .bld-root{display:block;font-size:10px;color:var(--gold-dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px;}\n  .option-card.locked{opacity:0.55;cursor:default;}\n  .bld-card{cursor:default;padding:10px 12px;}\n  .turn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}\n  .turn-head .small-ghost{flex:0 0 auto;}\n  .turn-dots{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:12px 0 10px;}\n  .turn-dots button{background:var(--surface);border:1px solid var(--border);color:var(--text-muted);border-radius:5px;font-size:11px;padding:5px 0;cursor:pointer;font-family:'IBM Plex Mono',monospace;}\n  .turn-dots button.done{border-color:var(--forest);color:#8fbf9e;}\n  .turn-dots button.active{border-color:var(--gold);color:var(--bg);background:var(--gold);}\n  .turn-body{min-height:120px;}\n  .step-tag{display:inline-block;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:2px 8px;border-radius:10px;border:1px solid var(--border);}\n  .step-tag.roll{color:var(--blue);border-color:var(--blue);}\n  .step-tag.check{color:var(--gold);border-color:var(--gold-dim);}\n  .step-tag.auto{color:#8fbf9e;border-color:var(--forest);}\n  .step-tag.done{color:var(--bg);background:var(--forest);border-color:var(--forest);}\n  .counter-line{font-size:12px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:6px 10px;margin:8px 0;}\n  .counter-line b{color:var(--gold);font-family:'IBM Plex Mono',monospace;}\n  .counter-line.spent{color:var(--text-muted);} .counter-line.spent b{color:var(--text-muted);}\n  .big-roll{font-size:34px;color:var(--gold);text-align:center;margin:8px 0;}\n  .unit-row{border-top:1px solid var(--border);padding:9px 0;}\n  .unit-top{display:flex;justify-content:space-between;font-size:13px;}\n  .hp-bar{height:5px;background:var(--surface);border-radius:3px;overflow:hidden;margin-top:4px;border:1px solid var(--border);}\n  .hp-bar > div{height:100%;background:var(--forest);}\n  .unit-ref{border-top:1px solid var(--border);padding:8px 0;}\n  .unit-ref .opt-name{font-family:'Cinzel',serif;font-weight:600;font-size:13px;}\n  .kl-overlay .card{box-shadow:0 10px 40px rgba(0,0,0,0.5);}\n\n  .vf-v span,.vf-f span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;margin-right:4px;}\n  .vf-f span{font-size:10px;}\n  .boost-picker.three{grid-template-columns:repeat(3,1fr);}\n  .hex-panel-inner textarea{width:100%;}\n\n  /* ---------- iPhone notch / status bar ---------- */\n  body{padding-top:env(safe-area-inset-top);}\n  .kl-overlay,#hex-panel,#info-tip-overlay{padding-top:max(16px, env(safe-area-inset-top)) !important;}\n  /* ---------- turn guide: pinned header + nav ---------- */\n  .turn-sticky{position:sticky;top:-16px;margin:-16px -16px 0;padding:16px 16px 2px;background:var(--surface);z-index:3;border-radius:10px 10px 0 0;}\n  .turn-sticky .counter-line{margin:0 0 10px;}\n  .turn-dots button.missed{border-color:var(--rust);color:#e8a58c;}\n  .turn-todo{color:#d99a82;margin-top:12px;}\n  .turn-nav{position:sticky;bottom:-16px;margin:14px -16px -16px;padding:10px 16px 16px;background:var(--surface);z-index:3;border-top:1px solid var(--border);border-radius:0 0 10px 10px;}\n  .gm-adjust{margin-top:10px;}\n  .gm-adjust summary{cursor:pointer;font-size:12px;color:var(--text-muted);padding:4px 0;}\n  .draft-preview.full{grid-template-columns:repeat(3,1fr);}\n  .draft-preview.full span{font-size:10px;}\n";
+// Display settings (text size, tunnel vision mode) — injected like V2_CSS so a
+// quick update brings them along.
+const DISPLAY_CSS = `
+  /* ---------- display settings box (every mode) ---------- */
+  #tv-bar{display:none;}
+  .tv-set-title{font-family:'Cinzel',serif;font-weight:600;font-size:14px;color:var(--gold);margin-top:18px;}
+  .tv-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .tv-choice{flex:1 1 0;min-width:84px;background:var(--surface-raised);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:11px 8px;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;}
+  .tv-choice.selected{border:2px solid var(--gold);color:var(--gold);background:rgba(201,162,75,0.12);font-weight:600;}
+  .tv-link{font-size:12px;word-break:break-all;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;margin-top:6px;user-select:all;-webkit-user-select:all;}
+  .tv-menu-item .opt-name{font-size:16px;}
+
+  /* ---------- bigger text (any mode): magnify the page, not the map ---------- */
+  html[data-tv-text] .tab-panel:not(#tab-map),
+  html[data-tv-text] .map-below-controls,
+  html[data-tv-text] header.top,
+  html[data-tv-text] .creation-wrap,
+  html[data-tv-text] .tv-bar-inner{zoom:var(--tv-zoom);}
+  html[data-tv-text] .kl-overlay > .card{zoom:var(--tv-zoom);max-width:calc(460px / var(--tv-zoom)) !important;max-height:calc(88vh / var(--tv-zoom)) !important;}
+  html[data-tv-text] #info-tip-overlay > .card{zoom:var(--tv-zoom);max-width:calc(320px / var(--tv-zoom)) !important;}
+  html[data-tv-text] .hex-panel-inner{zoom:var(--tv-zoom);max-width:calc(420px / var(--tv-zoom));max-height:calc(85vh / var(--tv-zoom));}
+  html[data-tv-text] .kl-overlay, html[data-tv-text] #info-tip-overlay{overflow-y:auto;}
+  html[data-tv-text] nav.bottom button{font-size:10.5px;}
+  html[data-tv-text] nav.bottom button .icon{font-size:18px;}
+  html[data-tv-text] #hex-tap-popup button{font-size:15px;padding:11px 14px;}
+  html[data-tv-text] #hex-tap-popup .popup-caption{font-size:13px;}
+
+  /* ---------- tunnel vision mode ---------- */
+  html.tv-mode{--text-muted:#CAD4CE;--border:#5A6D65;--gold-dim:#BC9A50;}
+  html.tv-mode body{background-image:none;padding-bottom:28px;}
+  html.tv-mode *, html.tv-mode *::before, html.tv-mode *::after{animation:none !important;transition:none !important;scroll-behavior:auto !important;}
+  html.tv-mode :focus-visible{outline:3px solid #F2C14E !important;outline-offset:2px;}
+
+  /* one centred column; the page menu replaces the full-width bottom bar */
+  html.tv-mode nav.bottom{display:none !important;}
+  html.tv-mode main{max-width:var(--tv-col);padding:12px 8px 24px;}
+  html.tv-mode header.top{max-width:calc(var(--tv-col) / var(--tv-zoom,1));margin:0 auto;padding:14px 8px 6px;}
+  html.tv-mode header.top > button{display:none !important;}
+  html.tv-mode #tv-bar{display:block;position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border);margin-top:calc(-1 * env(safe-area-inset-top));padding:calc(8px + env(safe-area-inset-top)) 8px 8px;}
+  .tv-bar-inner{max-width:calc(var(--tv-col) / var(--tv-zoom,1));margin:0 auto;}
+  #tv-menu-btn{width:100%;display:flex;align-items:baseline;gap:10px;background:var(--surface-raised);border:2px solid var(--gold-dim);border-radius:10px;color:var(--text);padding:10px 14px;cursor:pointer;font-family:'Inter',sans-serif;text-align:left;}
+  .tv-bar-icon{font-size:20px;color:var(--gold);}
+  .tv-bar-page{font-family:'Cinzel',serif;font-weight:600;font-size:18px;}
+  .tv-bar-hint{font-size:14px;color:var(--text-muted);}
+  html.tv-mode #creation-screen{padding:24px 8px 48px;}
+  html.tv-mode .creation-wrap{max-width:calc(var(--tv-col) / var(--tv-zoom,1));}
+
+  /* pop-ups: same column, darker surroundings, scroll if tall */
+  html.tv-mode .kl-overlay, html.tv-mode #info-tip-overlay, html.tv-mode #hex-panel{background:rgba(0,0,0,0.9) !important;overflow-y:auto;padding-left:8px !important;padding-right:8px !important;}
+  html.tv-mode .kl-overlay > .card, html.tv-mode #info-tip-overlay > .card{max-width:calc(var(--tv-col) / var(--tv-zoom,1)) !important;}
+  html.tv-mode .hex-panel-inner{max-width:calc(var(--tv-col) / var(--tv-zoom,1));}
+
+  /* every value right next to its name, nothing pushed to the far edge */
+  html.tv-mode .row, html.tv-mode .card-head-row, html.tv-mode .settlement-head, html.tv-mode .unit-top,
+  html.tv-mode .note-toprow, html.tv-mode .check-line, html.tv-mode .degree-banner, html.tv-mode .vf-v, html.tv-mode .vf-f,
+  html.tv-mode .turn-head, html.tv-mode .vf-head{justify-content:flex-start;flex-wrap:wrap;gap:6px 12px;}
+  html.tv-mode .vf-head > div:last-child{text-align:left !important;}
+  html.tv-mode .vf-v, html.tv-mode .vf-f{gap:4px 10px;}
+  html.tv-mode .vf-v span, html.tv-mode .vf-f span{white-space:normal;overflow:visible;font-size:14px;}
+  html.tv-mode .vf-v b{font-size:17px;} html.tv-mode .vf-f b{font-size:15px;}
+  html.tv-mode [style*="float:right"]{float:none !important;margin-left:12px;}
+  html.tv-mode [style*="justify-content:space-between"]{justify-content:flex-start !important;flex-wrap:wrap;gap:6px 12px;}
+  html.tv-mode .settlement-head > input{flex:1 1 100% !important;}
+  html.tv-mode input, html.tv-mode select, html.tv-mode textarea{max-width:100%;min-width:0;}
+  html.tv-mode .tag-input-row{flex-wrap:wrap;}
+  html.tv-mode .tag-input-row > input{flex:1 1 140px;}
+  html.tv-mode .card, html.tv-mode .option-card, html.tv-mode .hint{overflow-wrap:break-word;}
+
+  /* grids become one list, read top to bottom */
+  html.tv-mode .two-col, html.tv-mode .summary-pair, html.tv-mode .stat-grid, html.tv-mode .vf-grid,
+  html.tv-mode .boost-picker, html.tv-mode .boost-picker.three, html.tv-mode .draft-preview, html.tv-mode .draft-preview.full,
+  html.tv-mode .seat-bonus-grid, html.tv-mode .urban-grid, html.tv-mode .commod-row{grid-template-columns:1fr !important;gap:6px;}
+  html.tv-mode .seal{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;text-align:left;padding:10px 12px;}
+  html.tv-mode .seal::before{display:none;}
+  html.tv-mode .seal .val{font-size:22px;min-width:40px;}
+  html.tv-mode .seal .lbl{font-size:14px;text-transform:none;letter-spacing:0;color:var(--text);margin-top:0;}
+  html.tv-mode .seal .sub{font-size:13px;margin-top:0;}
+  html.tv-mode .commod-cell, html.tv-mode .draft-preview > div, html.tv-mode .seat-bonus-grid > div{display:flex;flex-direction:row;align-items:baseline;gap:10px;text-align:left;padding:8px 12px;}
+  html.tv-mode .commod-cell .name, html.tv-mode .commod-cell .val{margin-top:0;}
+  html.tv-mode .commod-cell .name, html.tv-mode .draft-preview span, html.tv-mode .seat-bonus-grid > div{font-size:14px;color:var(--text);}
+  html.tv-mode .commod-cell .name, html.tv-mode .draft-preview span{min-width:76px;}
+  html.tv-mode .commod-cell .val{font-size:17px;}
+  html.tv-mode .summary-card{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;text-align:left;}
+  html.tv-mode .summary-card .small-ghost{margin-top:0 !important;}
+
+  /* turn guide: Close sits right after the title, step buttons in two rows */
+  html.tv-mode .turn-dots{grid-template-columns:repeat(5,1fr);gap:6px;}
+  html.tv-mode .creation-nav{flex-direction:column-reverse;gap:8px;}
+  html.tv-mode .creation-nav button.ghost, html.tv-mode .creation-nav button.action{flex:none;width:100%;}
+  html.tv-mode .turn-dots button{font-size:15px;padding:8px 0;}
+
+  /* kingdom list: say what the small buttons do */
+  html.tv-mode .kingdom-row{flex-wrap:wrap;}
+  html.tv-mode .kingdom-row-open{flex:1 1 100%;}
+  html.tv-mode .kingdom-row-export, html.tv-mode .kingdom-row-delete{flex:1 1 0;padding:10px;font-size:15px;}
+  html.tv-mode .kingdom-row-export::after{content:' Back up';font-size:14px;}
+  html.tv-mode .kingdom-row-delete::after{content:' Delete';font-size:14px;}
+
+  /* clearer, larger small print and touch targets */
+  html.tv-mode .hint{font-size:13.5px;line-height:1.55;}
+  html.tv-mode .row .label{font-size:15px;}
+  html.tv-mode .row .label small{font-size:13px;}
+  html.tv-mode .card h3{font-size:14px;}
+  html.tv-mode .card h3 .sub, html.tv-mode .pill, html.tv-mode .step-tag, html.tv-mode .trait, html.tv-mode .ability-tag,
+  html.tv-mode .legend-item, html.tv-mode .tag, html.tv-mode .summary-card .lbl, html.tv-mode .vf-mod, html.tv-mode .note-type,
+  html.tv-mode .note-text, html.tv-mode .note-hexlabel, html.tv-mode .attention-item, html.tv-mode .counter-line,
+  html.tv-mode .log-entry .note, html.tv-mode .log-entry .meta, html.tv-mode .loc-link, html.tv-mode .bld-root{font-size:13px;}
+  html.tv-mode .option-card .opt-detail{font-size:13.5px;}
+  html.tv-mode table.lead-table, html.tv-mode table.lead-table tbody{display:block;font-size:14px;}
+  html.tv-mode table.lead-table thead{display:none;}
+  html.tv-mode table.lead-table tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--border);}
+  html.tv-mode table.lead-table tr:last-child{border-bottom:none;}
+  html.tv-mode table.lead-table td{padding:0;border:none;}
+  html.tv-mode table.lead-table td:first-child{color:var(--text-muted);min-width:0;}
+  html.tv-mode table.level-table td:nth-child(1)::before{content:'Level ';}
+  html.tv-mode table.level-table td:nth-child(2){flex:1 1 100%;order:3;}
+  html.tv-mode table.level-table td:nth-child(3)::before{content:'DC ';color:var(--text-muted);}
+  html.tv-mode table.level-table td:nth-child(4)::before{content:'Ruin ';color:var(--text-muted);}
+  html.tv-mode button.action{font-size:15px;padding:12px 14px;}
+  html.tv-mode button.ghost{font-size:14px;padding:11px 10px;color:var(--text);border-style:solid;}
+  html.tv-mode button.small-ghost{font-size:13px;padding:8px 12px;color:var(--text);}
+  html.tv-mode .stepper button{width:44px;height:44px;font-size:20px;}
+  html.tv-mode .info-icon{width:22px;height:22px;font-size:14px;margin-left:6px;}
+  html.tv-mode .tag button{font-size:20px;padding:0 4px;line-height:1;}
+  html.tv-mode .tv-choices{flex-direction:column;}
+  html.tv-mode .tv-choice{text-align:left;padding:12px 14px;font-size:15px;}
+
+  /* map: controls grouped at the bottom centre instead of the two corners */
+  html.tv-mode #map-zoom-controls{right:auto;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));flex-direction:row;gap:12px;}
+  html.tv-mode #map-zoom-controls button{width:52px;height:52px;font-size:24px;border-width:2px;}
+  html.tv-mode #map-recenter-btn{left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));font-size:14px;padding:10px 14px;color:var(--text);border-width:2px;}
+  html.tv-mode #map-float-pick-banner{left:50%;right:auto;transform:translateX(-50%);width:min(var(--tv-col), calc(100% - 16px));}
+  html.tv-mode #hex-tap-popup button{font-size:15px;padding:11px 14px;}
+  html.tv-mode #hex-tap-popup .popup-caption{font-size:13px;}
+`;
 
 
 /* =====================================================================
@@ -1078,6 +1213,109 @@ function showNotice(message){
 }
 
 /* =====================================================================
+   DISPLAY — text size and tunnel vision mode (saved per device)
+   Tunnel vision mode is for players who only see a small area in the middle
+   of their view (glaucoma, retinitis pigmentosa, ...): one narrow column in
+   the centre, every number right next to its name, no buttons in corners or
+   along the screen edges, one page menu at the top of the column, clearer
+   text and no motion. A link ending in ?tunnel=1 opens the app in this mode.
+===================================================================== */
+const DISPLAY_KEY = 'kl-display';
+const TV_WIDTHS = {narrow:{label:'Narrow', px:280}, medium:{label:'Medium', px:360}, wide:{label:'Wide', px:480}};
+const TEXT_SIZES = {normal:{label:'Normal', zoom:1}, large:{label:'Large', zoom:1.2}, xlarge:{label:'Extra large', zoom:1.4}};
+const TAB_INFO = {overview:'Kingdom Turn, level, treasury and log', abilities:'Virtues, flaws and Ruin', leaders:'Who sits in each council seat', goods:'Gold, goods and trade', map:'Hexes, claims, forts and armies', notes:'Settlements and their buildings', warfare:'Armies and units'};
+function saveDisplayPrefs(p){ try{ localStorage.setItem(DISPLAY_KEY, JSON.stringify(p || displayPrefs)); }catch(e){} }
+function readDisplayPrefs(){
+  let p = {};
+  try{ p = JSON.parse(localStorage.getItem(DISPLAY_KEY) || '{}') || {}; }catch(e){ p = {}; }
+  const out = {tunnel:!!p.tunnel, width:TV_WIDTHS[p.width] ? p.width : 'medium', text:TEXT_SIZES[p.text] ? p.text : 'normal', linkSeen:p.linkSeen || ''};
+  // ?tunnel=1 / ?tunnel=0 in the link switches the mode — once per link, so a
+  // Home Screen icon saved from that link doesn't undo a later change.
+  try{
+    const q = new URLSearchParams(location.search).get('tunnel');
+    if(q!==null && q!==out.linkSeen){ out.tunnel = q!=='0'; out.linkSeen = q; saveDisplayPrefs(out); }
+  }catch(e){}
+  return out;
+}
+let displayPrefs = readDisplayPrefs();
+function currentTab(){ const el = document.querySelector('.tab-panel.active'); return el ? el.id.replace('tab-','') : 'overview'; }
+function applyDisplayPrefs(){
+  const root = document.documentElement;
+  root.classList.toggle('tv-mode', displayPrefs.tunnel);
+  root.style.setProperty('--tv-col', TV_WIDTHS[displayPrefs.width].px + 'px');
+  if(displayPrefs.text==='normal'){ root.removeAttribute('data-tv-text'); root.style.removeProperty('--tv-zoom'); }
+  else { root.setAttribute('data-tv-text', displayPrefs.text); root.style.setProperty('--tv-zoom', String(TEXT_SIZES[displayPrefs.text].zoom)); }
+  const app = document.getElementById('main-app');
+  if(app && !document.getElementById('tv-bar')){
+    const bar = document.createElement('div');
+    bar.id = 'tv-bar';
+    bar.innerHTML = `<div class="tv-bar-inner"><button type="button" id="tv-menu-btn" onclick="openTvMenu()" aria-haspopup="dialog"></button></div>`;
+    app.insertBefore(bar, app.firstChild);
+  }
+  updateTvBar();
+  const map = document.getElementById('tab-map');
+  if(map && map.classList.contains('active')) setTimeout(measureMapLayout, 0);
+}
+// Tunnel vision mode replaces the full-width bottom bar with one button at the
+// top of the column: it names the page you're on and opens the page menu.
+function updateTvBar(tab){
+  const btn = document.getElementById('tv-menu-btn'); if(!btn) return;
+  const l = TAB_LABELS[tab || currentTab()] || ['',''];
+  btn.innerHTML = `<span class="tv-bar-icon" aria-hidden="true">☰</span><span class="tv-bar-page">${l[1]}</span><span class="tv-bar-hint">· Menu</span>`;
+  btn.setAttribute('aria-label', `${l[1]} page — open the menu to go to another page`);
+}
+function openTvMenu(){
+  const here = currentTab();
+  openOverlay('tv-menu', `
+    <h3>Go to</h3>
+    ${Object.keys(TAB_LABELS).map(t=>`<button type="button" class="option-card tv-menu-item ${t===here?'selected':''}" onclick="closeOverlay('tv-menu');switchTab('${t}')">
+      <div class="opt-name">${TAB_LABELS[t][0]} ${TAB_LABELS[t][1]}${t===here?' — you are here':''}</div>
+      <div class="opt-detail">${TAB_INFO[t]||''}</div></button>`).join('')}
+    <button type="button" class="ghost" style="margin-top:6px;" onclick="closeOverlay('tv-menu');openSwitchKingdom()">Switch kingdom</button>
+    <button type="button" class="ghost" style="margin-top:8px;" onclick="closeOverlay('tv-menu');openDisplaySettings()">Display settings</button>
+    <button type="button" class="action" style="margin-top:8px;" onclick="closeOverlay('tv-menu')">Close menu</button>`, 130);
+}
+function displaySummary(){
+  const parts = [displayPrefs.tunnel ? `Tunnel vision mode (${TV_WIDTHS[displayPrefs.width].label.toLowerCase()})` : 'Standard'];
+  if(displayPrefs.text!=='normal') parts.push(TEXT_SIZES[displayPrefs.text].label.toLowerCase() + ' text');
+  return parts.join(' · ');
+}
+function displayChoice(group, value, label, current){
+  const on = current===value;
+  return `<button type="button" class="tv-choice ${on?'selected':''}" aria-pressed="${on}" data-choice="${group}-${value}" onclick="setDisplayPref('${group}','${value}')">${on?'✓ ':''}${label}</button>`;
+}
+function openDisplaySettings(){
+  const p = displayPrefs;
+  const link = IS_WEB_BUILD ? location.origin + location.pathname + '?tunnel=1' : '';
+  openOverlay('display-overlay', `
+    <h3>Display</h3>
+    <div class="hint" style="margin-top:0;">Saved on this device only. Changes show straight away.</div>
+    <div class="tv-set-title">Tunnel vision mode</div>
+    <div class="hint" style="margin-top:2px;">For players who see only a small area in the middle. Keeps everything in one narrow column in the centre, puts each number right next to its name, moves buttons out of the corners and makes the text clearer.</div>
+    <div class="tv-choices">${displayChoice('tunnel','off','Off',p.tunnel?'on':'off')}${displayChoice('tunnel','on','On',p.tunnel?'on':'off')}</div>
+    ${p.tunnel ? `<div class="tv-set-title">Column width</div>
+      <div class="hint" style="margin-top:2px;">Pick the widest one you can read without moving your eyes or head.</div>
+      <div class="tv-choices">${Object.entries(TV_WIDTHS).map(([k,w])=>displayChoice('width',k,w.label,p.width)).join('')}</div>` : ''}
+    <div class="tv-set-title">Text size</div>
+    ${p.tunnel ? `<div class="hint" style="margin-top:2px;">Bigger text fits fewer words in view at once — pick the smallest size you can read comfortably.</div>` : ''}
+    <div class="tv-choices">${Object.entries(TEXT_SIZES).map(([k,t])=>displayChoice('text',k,t.label,p.text)).join('')}</div>
+    ${link ? `<div class="tv-set-title">Link for a player</div><div class="hint" style="margin-top:2px;">This link opens the app with tunnel vision mode already on:</div><div class="tv-link mono">${escapeHtml(link)}</div>` : ''}
+    <button type="button" class="action" style="margin-top:16px;" onclick="closeOverlay('display-overlay')">Done</button>`, 135);
+}
+function setDisplayPref(group, value){
+  if(group==='tunnel') displayPrefs.tunnel = value==='on';
+  else displayPrefs[group] = value;
+  saveDisplayPrefs(); applyDisplayPrefs();
+  const creation = document.getElementById('creation-screen');
+  if(creation && creation.style.display!=='none' && creationStep===0) renderCreationScreen();
+  else if(state && currentKingdomId) render();
+  const scroll = document.querySelector('#display-overlay .card'), top = scroll ? scroll.scrollTop : 0;
+  openDisplaySettings();
+  const card = document.querySelector('#display-overlay .card'); if(card) card.scrollTop = top;
+  const btn = document.querySelector(`#display-overlay [data-choice="${group}-${value}"]`); if(btn) btn.focus();
+}
+
+/* =====================================================================
    THE CHECK DIALOG — every kingdom roll in the app goes through here.
    opts: {title, virtue, councilor, altVirtue, advantageAction, note, onResolve(degree, roll)}
 ===================================================================== */
@@ -1238,6 +1476,7 @@ function renderCreationScreen(){
         </div>` : ''}
       <input type="file" accept="application/json,.json" id="creation-import-input" style="display:none;" onchange="importStateFile(this)">
       <button class="ghost" style="margin-top:14px;" onclick="openImportPicker()">↑ Load from a backup file</button>
+      <button class="ghost tv-open-btn" style="margin-top:8px;" onclick="openDisplaySettings()">Display &amp; tunnel vision mode — ${escapeHtml(displaySummary())}</button>
       <div class="card" style="margin-top:20px;">
         <h3>Backup</h3>
         <div class="hint" style="margin-top:0;">Kingdoms are saved on this device only. Use ↓ on a kingdom to back it up or move it to another device, then load that file with the button above. Kingdoms made under the old official rules convert automatically the first time you open them — export one first if you want to keep the old version.</div>
@@ -1396,6 +1635,7 @@ function switchTab(tab){
   const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
   if(btn) btn.classList.add('active');
   document.getElementById('tab-'+tab).classList.add('active');
+  updateTvBar(tab);
   document.querySelector('header.top').style.display = (tab==='overview') ? 'flex' : 'none';
   if(tab==='map') setTimeout(measureMapLayout, 0);
   window.scrollTo(0,0);
@@ -1520,6 +1760,12 @@ function renderOverview(){
       <button class="action" onclick="addLogEntry()">Add to log</button>
       ${state.log.length ? `<div class="divider"></div>${state.log.slice(0,40).map((l,i)=>`
         <div class="log-entry"><div class="meta">Turn ${l.turn} <span onclick="removeLogEntry(${i})" style="cursor:pointer;color:var(--rust);float:right;">remove</span></div><div class="note">${escapeHtml(l.note)}</div></div>`).join('')}` : ''}
+    </div>
+
+    <div class="card">
+      <h3>Display</h3>
+      <div class="hint" style="margin-top:0;">${escapeHtml(displaySummary())}. Text size and tunnel vision mode, saved on this device.</div>
+      <button class="ghost tv-open-btn" style="margin-top:8px;" onclick="openDisplaySettings()">Display settings</button>
     </div>`;
 }
 function addXp(){
@@ -1625,7 +1871,7 @@ function renderVirtuesTab(){
     }).join('')}
     <div class="card">
       <div class="card-head-row"><h3 style="margin-bottom:0;">Level Table</h3><button class="small-ghost" onclick="showLevelTable=!showLevelTable;renderVirtuesTab();">${showLevelTable?'Hide':'Show'}</button></div>
-      ${showLevelTable ? `<table class="lead-table" style="margin-top:8px;"><thead><tr><th>Lvl</th><th>Boon</th><th>DC</th><th>Ruin</th></tr></thead><tbody>
+      ${showLevelTable ? `<table class="lead-table level-table" style="margin-top:8px;"><thead><tr><th>Lvl</th><th>Boon</th><th>DC</th><th>Ruin</th></tr></thead><tbody>
         ${Object.keys(LEVEL_TABLE).map(Number).map(l=>`<tr style="${l===state.level?'color:var(--gold);':''}"><td>${l}</td><td>${escapeHtml(LEVEL_TABLE[l].boon)}${state.levelBoosts.find(b=>b.level===l)?` → ${state.levelBoosts.find(b=>b.level===l).virtue}`:''}</td><td>${LEVEL_TABLE[l].dc}</td><td>${LEVEL_TABLE[l].ruin}</td></tr>`).join('')}
       </tbody></table>` : ''}
     </div>`;
@@ -2986,7 +3232,9 @@ function measureMapLayout(){
   // much smaller box than the real viewport in some embedded/preview contexts
   // On a notched iPhone the page runs under the status bar; the header already
   // includes that inset (body padding), the full-screen map needs it added.
-  const headerH = header.style.display==='none' ? safeAreaTop() : header.getBoundingClientRect().bottom;
+  let headerH = header.style.display==='none' ? safeAreaTop() : header.getBoundingClientRect().bottom;
+  const tvBar = document.getElementById('tv-bar');
+  if(tvBar && tvBar.offsetHeight) headerH = Math.max(headerH, tvBar.getBoundingClientRect().bottom);
   const navH = nav.getBoundingClientRect().height;
   document.documentElement.style.setProperty('--map-top', headerH+'px');
   document.documentElement.style.setProperty('--map-bottom', navH+'px');
@@ -3405,6 +3653,15 @@ window.addEventListener('resize', ()=>{ if(document.getElementById('tab-map').cl
   st.textContent = V2_CSS;
   document.head.appendChild(st);
 })();
+
+(function injectDisplayStyles(){
+  if(document.getElementById('kl-display-styles')) return;
+  const st = document.createElement('style');
+  st.id = 'kl-display-styles';
+  st.textContent = DISPLAY_CSS;
+  document.head.appendChild(st);
+})();
+applyDisplayPrefs();
 
 // Offline support for the website / iPhone Home Screen app. Not used by the
 // Android app (file:// pages can't have service workers).
